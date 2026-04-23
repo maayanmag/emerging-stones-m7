@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Possible Stones — Emerging Stones M7</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0a;
+      --bg-card: #141414;
+      --text: #e8e4de;
+      --text-dim: #8a857d;
+      --accent: #c9a96e;
+      --accent-dim: #6b5d3e;
+      --border: #2a2723;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'EB Garamond', Georgia, serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 3rem 2rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      font-size: 2.4rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+    header .subtitle {
+      font-size: 1.05rem;
+      color: var(--text-dim);
+      font-style: italic;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ── About Section ── */
+    .about {
+      max-width: 720px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+      line-height: 1.8;
+      color: var(--text-dim);
+      font-size: 1.05rem;
+    }
+    .about summary {
+      color: var(--accent);
+      cursor: pointer;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.5rem 0;
+    }
+    .about summary:hover { color: var(--text); }
+    .about .lineage {
+      margin-top: 1rem;
+      padding: 1rem 1.5rem;
+      background: var(--bg-card);
+      border-left: 2px solid var(--accent-dim);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 2;
+      color: var(--text-dim);
+    }
+    .about .lineage span { color: var(--accent); }
+
+    /* ── Stone Nav ── */
+    .stone-nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 1.5rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .stone-nav button {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      padding: 0.5rem 0.8rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      letter-spacing: 0.05em;
+    }
+    .stone-nav button:hover {
+      border-color: var(--accent-dim);
+      color: var(--text);
+    }
+    .stone-nav button.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--bg);
+    }
+
+    /* ── Main Display ── */
+    .display {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 1rem;
+    }
+
+    #viewer-container {
+      width: 100%;
+      max-width: 800px;
+      height: 500px;
+      position: relative;
+      cursor: grab;
+    }
+    #viewer-container:active { cursor: grabbing; }
+    #viewer-container canvas { display: block; }
+
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 10, 10, 0.85);
+      z-index: 10;
+      transition: opacity 0.5s;
+    }
+    .loading-overlay.hidden { opacity: 0; pointer-events: none; }
+    .loading-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+    }
+
+    /* ── Stone Info Card ── */
+    .stone-info {
+      max-width: 720px;
+      width: 100%;
+      margin: 1.5rem auto 3rem;
+      padding: 2rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .stone-info h2 {
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+    .stone-info .stone-id {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      margin-bottom: 1.2rem;
+    }
+    .stone-info .description {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--text-dim);
+      margin-bottom: 1.2rem;
+    }
+    .stone-info .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .meta-item {
+      padding: 0.8rem;
+      background: rgba(255,255,255, 0.02);
+      border: 1px solid var(--border);
+    }
+    .meta-item .label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+    }
+    .meta-item .value {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    /* ── Controls hint ── */
+    .controls-hint {
+      text-align: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      padding: 0.5rem;
+      letter-spacing: 0.08em;
+      opacity: 0.6;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+    footer a { color: var(--accent-dim); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+
+    @media (max-width: 640px) {
+      header h1 { font-size: 1.6rem; }
+      #viewer-container { height: 350px; }
+      .stone-info .meta-grid { grid-template-columns: 1fr; }
+      .stone-nav button { font-size: 0.65rem; padding: 0.4rem 0.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Possible Stones</h1>
+    <p class="subtitle">Geological fictions — stones that carry the visual memory of two real origins, but whose form has drifted into impossible territory.</p>
+  </header>
+
+  <div class="about">
+    <details>
+      <summary>How These Were Made</summary>
+      <p style="margin-top: 0.8rem;">
+        Each stone begins as two separate photogrammetry scans of real geological specimens
+        collected from across Israel — scoria from the Golan Heights, calcite from Jerusalem,
+        kurkar from Tel Aviv, flint from the City of David, limestone from the Galilee.
+      </p>
+      <p style="margin-top: 0.6rem;">
+        In <em>Milestone 6</em>, the surface texture of one stone was baked onto the geometry
+        of another — a scoria body wearing calcite skin, for instance. Then in <em>Milestone 7</em>,
+        layered noise deformation (geometric twist, fractal displacement, and Perlin micro-detail)
+        was applied to the geometry while the foreign texture warped naturally with the mesh.
+      </p>
+      <p style="margin-top: 0.6rem;">
+        The result: stones that could have existed in a parallel geology — recognizable as stone,
+        yet carrying impossible combinations of form and surface.
+      </p>
+      <div class="lineage">
+        <span>Scanned Stones</span> (photogrammetry)<br/>
+        &nbsp;&nbsp;↓<br/>
+        <span>Skin Swap</span> (body of A + texture of B)<br/>
+        &nbsp;&nbsp;↓<br/>
+        <span>Noise Deformation</span> (twist · fractal · perlin)<br/>
+        &nbsp;&nbsp;↓<br/>
+        <span>Possible Stones</span> — geological fiction
+      </div>
+    </details>
+  </div>
+
+  <nav class="stone-nav" id="stone-nav"></nav>
+
+  <div class="display">
+    <div id="viewer-container">
+      <div class="loading-overlay" id="loading">
+        <div style="text-align:center">
+          <span class="loading-text" id="loading-text">Loading stone…</span>
+          <div style="width:200px;height:3px;background:#2a2723;margin:12px auto 0;border-radius:2px;overflow:hidden">
+            <div id="progress-bar" style="width:0%;height:100%;background:#c9a96e;transition:width 0.2s"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="controls-hint">drag to rotate · scroll to zoom · shift+drag to pan</p>
+    <div class="stone-info" id="stone-info"></div>
+  </div>
+
+  <footer>
+    Possible Stones — <em>Emerging Stones</em> Milestone 7<br/>
+    Maayan Magenheim · Bezalel Academy of Arts and Design · M.Des Industrial Design<br/>
+    <a href="https://github.com/maayanmag" target="_blank">github.com/maayanmag</a>
+  </footer>
+
+  <!-- Three.js + OrbitControls from CDN -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    // Show errors on page
+    window.addEventListener('error', (e) => {
+      document.getElementById('loading-text').textContent = 'Error: ' + e.message;
+      console.error(e);
+    });
+
+    console.log('Possible Stones viewer initializing…');
+
+    // ── Stone Data ──
+    const STONES = [
+      {
+        id: "ps_01", folder: "ps_01_scoria_x_calcite",
+        name: "Scoria × Calcite",
+        body: "Scoria (Golan Heights)", skin: "Calcite (Jerusalem)",
+        bodyOrigin: "Volcanic basalt fields, Golan Heights",
+        skinOrigin: "Limestone caves, Jerusalem hills",
+        desc: "A volcanic body cloaked in crystalline cave-skin. The porous, aggressive geometry of scoria now carries the pale, luminous texture of calcite — as if lava cooled inside a geode."
+      },
+      {
+        id: "ps_02", folder: "ps_02_calcite_x_scoria",
+        name: "Calcite × Scoria",
+        body: "Calcite (Jerusalem)", skin: "Scoria (Golan Heights)",
+        bodyOrigin: "Limestone caves, Jerusalem hills",
+        skinOrigin: "Volcanic basalt fields, Golan Heights",
+        desc: "The smooth, rounded body of cave calcite draped in the dark, vesicular skin of volcanic scoria — a stone that looks like it erupted from underground and cooled mid-flight."
+      },
+      {
+        id: "ps_03", folder: "ps_03_kurkar_x_flint",
+        name: "Kurkar × Flint",
+        body: "Kurkar (Tel Aviv)", skin: "Flint (City of David)",
+        bodyOrigin: "Coastal sandstone ridges, Tel Aviv",
+        skinOrigin: "Archaeological layers, City of David",
+        desc: "Coastal sandstone takes on the glassy, ancient surface of flint from the oldest layers of Jerusalem. A beach stone pretending to be a tool-making material."
+      },
+      {
+        id: "ps_04", folder: "ps_04_limestone_x_patflint",
+        name: "Limestone × Patinated Flint",
+        body: "Galilee Limestone", skin: "Patinated Flint (Arava)",
+        bodyOrigin: "Rolling hills, Upper Galilee",
+        skinOrigin: "Desert patina, Arava Valley",
+        desc: "Galilee limestone wearing the desert varnish of Arava flint — millennia of wind-polished patina stretched over gentle northern forms. Two climates in one object."
+      },
+      {
+        id: "ps_05", folder: "ps_05_patflint_x_kurkar",
+        name: "Patinated Flint × Kurkar",
+        body: "Patinated Flint (Arava)", skin: "Kurkar (Tel Aviv)",
+        bodyOrigin: "Desert patina, Arava Valley",
+        skinOrigin: "Coastal sandstone ridges, Tel Aviv",
+        desc: "A desert flint's sharp, wind-carved body now wrapped in sandy coastal kurkar texture — as if the Negev and the Mediterranean shoreline merged into one geological memory."
+      },
+      {
+        id: "ps_06", folder: "ps_06_flintjlm_x_scoria",
+        name: "Flint (Jerusalem) × Scoria",
+        body: "Flint (Jerusalem)", skin: "Scoria (Golan Heights)",
+        bodyOrigin: "Chalky layers, Jerusalem",
+        skinOrigin: "Volcanic basalt fields, Golan Heights",
+        desc: "Jerusalem flint — a stone of tools and fire — now wears the skin of Golan volcanic scoria. Archaeological precision meets geological violence."
+      },
+      {
+        id: "ps_07", folder: "ps_07_flintgolan_x_calcite",
+        name: "Flint (Golan) × Calcite",
+        body: "Flint (Golan Heights)", skin: "Calcite (Jerusalem)",
+        bodyOrigin: "Volcanic flint, Golan Heights",
+        skinOrigin: "Limestone caves, Jerusalem hills",
+        desc: "Northern flint in calcite clothing. The hard, dark geometry of Golan flint carries the soft white glow of Jerusalem cave crystals — a contradiction held in mineral form."
+      },
+      {
+        id: "ps_08", folder: "ps_08_talahmar_x_kurkar",
+        name: "Tal Ahmar × Kurkar",
+        body: "Tal al-Ahmar stone", skin: "Kurkar (Tel Aviv)",
+        bodyOrigin: "Tal al-Ahmar archaeological site",
+        skinOrigin: "Coastal sandstone ridges, Tel Aviv",
+        desc: "An archaeological site stone dressed in coastal sandstone. Ancient human-touched form meets the slow, wave-built texture of the Mediterranean shoreline."
+      },
+      {
+        id: "ps_09", folder: "ps_09_scoria_x_talahmar",
+        name: "Scoria × Tal Ahmar",
+        body: "Scoria (Golan Heights)", skin: "Tal al-Ahmar stone",
+        bodyOrigin: "Volcanic basalt fields, Golan Heights",
+        skinOrigin: "Tal al-Ahmar archaeological site",
+        desc: "Volcanic scoria wearing the weathered skin of an archaeological specimen. Fire-born geometry with the surface memory of human habitation."
+      },
+      {
+        id: "ps_10", folder: "ps_10_calcite_x_flintjlm",
+        name: "Calcite × Flint (Jerusalem)",
+        body: "Calcite (Jerusalem)", skin: "Flint (Jerusalem)",
+        bodyOrigin: "Limestone caves, Jerusalem hills",
+        skinOrigin: "Chalky layers, Jerusalem",
+        desc: "Both from Jerusalem, yet foreign to each other — cave calcite in flint's sharp-edged skin. Two formations from the same hills that never coexist in nature, fused by algorithm."
+      },
+      {
+        id: "ps_11", folder: "ps_11_kurkar_x_flintgolan",
+        name: "Kurkar × Flint (Golan)",
+        body: "Kurkar (Tel Aviv)", skin: "Flint (Golan Heights)",
+        bodyOrigin: "Coastal sandstone ridges, Tel Aviv",
+        skinOrigin: "Volcanic flint, Golan Heights",
+        desc: "Tel Aviv sandstone in Golan flint armor — the soft, coastal body encased in the hardest northern stone. A geological impossibility: the beach inside the volcano."
+      }
+    ];
+
+    // ── Three.js Setup ──
+    const container = document.getElementById('viewer-container');
+    const loadingEl = document.getElementById('loading');
+    const infoEl = document.getElementById('stone-info');
+    const navEl = document.getElementById('stone-nav');
+
+    // Ensure container has dimensions
+    const W = container.clientWidth || 800;
+    const H = container.clientHeight || 500;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0a0a);
+
+    const camera = new THREE.PerspectiveCamera(40, W / H, 0.01, 100);
+    camera.position.set(0, 0, 0.6);
+
+    // WebGL check
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+    } catch (e) {
+      document.getElementById('loading-text').textContent = 'WebGL not available in this browser';
+      throw e;
+    }
+    renderer.setSize(W, H);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 1.2;
+    controls.minDistance = 0.15;
+    controls.maxDistance = 2;
+
+    // Lighting — warm museum-style
+    const ambientLight = new THREE.AmbientLight(0xfff5e6, 0.4);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff0dd, 1.8);
+    keyLight.position.set(2, 3, 2);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xd4e5ff, 0.6);
+    fillLight.position.set(-2, 1, -1);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffeedd, 0.8);
+    rimLight.position.set(0, -1, -2);
+    scene.add(rimLight);
+
+    // Subtle ground reflection
+    const groundGeo = new THREE.PlaneGeometry(5, 5);
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: 0x0a0a0a, roughness: 0.7, metalness: 0.1
+    });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // ── State ──
+    let currentModel = null;
+    let currentIdx = 0;
+    const loader = new GLTFLoader();
+    const modelCache = {};
+
+    // ── Navigation ──
+    STONES.forEach((stone, idx) => {
+      const btn = document.createElement('button');
+      btn.textContent = stone.name;
+      btn.dataset.idx = idx;
+      btn.addEventListener('click', () => loadStone(idx));
+      navEl.appendChild(btn);
+    });
+
+    function updateNav(idx) {
+      navEl.querySelectorAll('button').forEach((btn, i) => {
+        btn.classList.toggle('active', i === idx);
+      });
+    }
+
+    function updateInfo(stone) {
+      infoEl.innerHTML = `
+        <h2>${stone.name}</h2>
+        <div class="stone-id">${stone.id.toUpperCase()} · POSSIBLE STONE</div>
+        <p class="description">${stone.desc}</p>
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="label">Body Geometry</div>
+            <div class="value">${stone.body}</div>
+          </div>
+          <div class="meta-item">
+            <div class="label">Skin Texture</div>
+            <div class="value">${stone.skin}</div>
+          </div>
+          <div class="meta-item">
+            <div class="label">Body Origin</div>
+            <div class="value">${stone.bodyOrigin}</div>
+          </div>
+          <div class="meta-item">
+            <div class="label">Skin Origin</div>
+            <div class="value">${stone.skinOrigin}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ── Load Stone ──
+    async function loadStone(idx) {
+      currentIdx = idx;
+      const stone = STONES[idx];
+      updateNav(idx);
+      updateInfo(stone);
+      loadingEl.classList.remove('hidden');
+      const loadingText = document.getElementById('loading-text');
+      const progressBar = document.getElementById('progress-bar');
+      loadingText.textContent = 'Loading stone…';
+      progressBar.style.width = '0%';
+
+      // Remove current model
+      if (currentModel) {
+        scene.remove(currentModel);
+        currentModel = null;
+      }
+
+      const glbPath = `${stone.folder}/possible_stone.glb`;
+
+      try {
+        let gltf;
+        if (modelCache[idx]) {
+          gltf = modelCache[idx];
+        } else {
+          gltf = await new Promise((resolve, reject) => {
+            loader.load(
+              glbPath,
+              resolve,
+              (progress) => {
+                if (progress.total > 0) {
+                  const pct = Math.round((progress.loaded / progress.total) * 100);
+                  loadingText.textContent = `Loading stone… ${pct}%`;
+                  progressBar.style.width = pct + '%';
+                } else {
+                  const mb = (progress.loaded / 1048576).toFixed(1);
+                  loadingText.textContent = `Loading stone… ${mb} MB`;
+                }
+              },
+              (err) => reject(err)
+            );
+          });
+          modelCache[idx] = gltf;
+        }
+
+        const model = gltf.scene.clone(true);
+
+        // Center and scale to fit
+        const box = new THREE.Box3().setFromObject(model);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z);
+        const scale = 0.35 / maxDim;
+
+        model.position.sub(center.multiplyScalar(scale));
+        model.scale.setScalar(scale);
+
+        // Recenter after scaling
+        const box2 = new THREE.Box3().setFromObject(model);
+        const center2 = box2.getCenter(new THREE.Vector3());
+        model.position.sub(center2);
+        model.position.y -= size.y * scale * 0.1; // slight down offset
+
+        scene.add(model);
+        currentModel = model;
+
+        // Reset camera for new stone
+        controls.reset();
+        camera.position.set(0, 0.05, 0.55);
+        controls.target.set(0, 0, 0);
+
+      } catch (err) {
+        console.error('Failed to load stone:', err);
+        infoEl.innerHTML += `<p style="color: #aa4444; margin-top: 1rem; font-family: 'Space Mono', monospace; font-size: 0.8rem;">
+          Failed to load model. Make sure GLB files are served from the same directory.</p>`;
+      }
+
+      loadingEl.classList.add('hidden');
+    }
+
+    // ── Keyboard navigation ──
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        loadStone((currentIdx + 1) % STONES.length);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        loadStone((currentIdx - 1 + STONES.length) % STONES.length);
+      }
+    });
+
+    // ── Resize ──
+    window.addEventListener('resize', () => {
+      const w = container.clientWidth || 800;
+      const h = container.clientHeight || 500;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    });
+
+    // ── Animate ──
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // ── Load first stone ──
+    loadStone(0);
+  </script>
+</body>
+</html>
